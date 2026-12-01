@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvoSocket · Aadithya Sairam</title>
+<meta name="description" content="EvoSocket: an adjustable transtibial prosthetic socket for growing children. Project overview, requirements, subsystems and results.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f6e6a'/><path d='M4 17h6l3-8 5 15 3-7h7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="name" href="index.html"><span class="mark" aria-hidden="true"></span>Aadithya Sairam</a>
+    <ul>
+      <li><a href="index.html#work">Work</a></li>
+      <li class="hide-sm"><a href="index.html#experience">Experience</a></li>
+      <li><a class="nav-cta" href="assets/Aadithya_Sairam_Resume.pdf">Resume</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap">
+<header class="case-hero">
+  <p class="eyebrow">Capstone · BME 461/462 · University of Waterloo</p>
+  <h1>EvoSocket: an adjustable prosthetic socket for growing children</h1>
+  <p class="lede">A lower-leg (transtibial) prosthetic socket that adjusts in both circumference and length. It is designed to fit a growing child for about two years, instead of being replaced every few months. A team of five built it with guidance from prosthetists, clinicians and occupational therapists.</p>
+  <dl class="facts">
+    <div><dt>Timeline</dt><dd>Sept 2025 to Apr 2026</dd></div>
+    <div><dt>Team</dt><dd>5 biomedical engineers</dd></div>
+    <div><dt>My role</dt><dd>Sensing and feedback system; co-designed the jamming liner</dd></div>
+    <div><dt>Recognition</dt><dd>Capstone Award for Most Original Project; 2 provisional patents</dd></div>
+  </dl>
+</header>
+
+<div class="duo">
+  <figure><img src="assets/img/evo-cad.png" alt="CAD render of EvoSocket"><figcaption>The CAD: a rigid outer shell, movable panels (blue), BOA dials, length pins and inline tension sensors (pink).</figcaption></figure>
+  <figure><img src="assets/img/evo-prototype.png" alt="Built prototype socket"><figcaption>The built prototype, painted for its intended user.</figcaption></figure>
+</div>
+
+<article class="prose">
+
+<h2><span class="n">01</span>The problem</h2>
+<p>A child's residual limb grows quickly, unevenly and unpredictably, in length, girth, muscle and pressure-sensitive areas. A static socket that no longer fits causes rubbing, pain, skin breakdown and changes in gait. Some children outgrow a socket before it has even been made.</p>
+<table>
+  <tbody>
+    <tr><td>Up to 5 appointments</td><td>over about 6 months to fit a single socket</td></tr>
+    <tr><td>$5k to $50k</td><td>per socket</td></tr>
+    <tr><td>1 every 2 years</td><td>replacements covered by Ontario funding</td></tr>
+  </tbody>
+</table>
+<p>Our goal was one socket that lasts about two years of growth, roughly <strong>1.6 cm in diameter and 3 cm in length</strong>. That would mean fewer clinic visits, fewer replacements, and less disruption to school and family life.</p>
+<p>To understand the clinical workflow, we:</p>
+<ul>
+  <li>toured KidsAbility</li>
+  <li>shadowed prosthetists at Sunnybrook and Holland Bloorview</li>
+  <li>interviewed industry prosthetists and orthotists</li>
+  <li>designed around an anonymous patient profile prepared by our clinical advisors</li>
+</ul>
+
+<h2><span class="n">02</span>Requirements</h2>
+<table>
+  <thead><tr><th>Requirement</th><th>Specification</th></tr></thead>
+  <tbody>
+    <tr><td>Adjust length</td><td>Up to 4 cm</td></tr>
+    <tr><td>Adjust circumference</td><td>Up to 4 cm, including uneven growth</td></tr>
+    <tr><td>Comfortable</td><td>Wearable 6 to 8 h; low profile; no fatigue from weight</td></tr>
+    <tr><td>Durable</td><td>ISO 10328 structural load (2.5 kN); liner holds stiffness for 6 h</td></tr>
+    <tr><td>Safe</td><td>No pinch points or sharp edges; biocompatible materials (ISO 10993)</td></tr>
+    <tr><td>Easy to use</td><td>Adjustable by caregivers with standard tools; clinician-friendly fit calibration</td></tr>
+    <tr><td>Affordable</td><td>Within typical insurance coverage, $2k to $4k</td></tr>
+    <tr><td>Appealing</td><td>Designed to appeal to children, so they want to wear it</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">03</span>How it works</h2>
+<p>Each subsystem answers one function: adjust the size, keep contact with the limb, detect when an adjustment is needed, and attach to the rest of the prosthesis.</p>
+
+<h3>Radially translating panels</h3>
+<p>Panels cut into the shell move in and out on BOA dials, so circumference can be adjusted region by region for uneven growth. The panel placement and shapes come from total-surface-bearing pressure maps and transtibial loading principles. Panels load the pressure-tolerant regions and stay clear of sensitive ones like the tibial crest and fibular head. Their range of motion was sized from paediatric growth-velocity data.</p>
+
+<h3>Longitudinal adjustment</h3>
+<p>The shell is split along a curved line through its flattest region, away from the panels and bony landmarks. The two halves extend on telescoping length pins, an idea taken from adjustable hockey helmets, to accommodate about two years of growth in length.</p>
+
+<h3>Granular-jamming liner</h3>
+<p>The panels move along fixed paths, but limbs don't grow uniformly. The liner fills the gaps. It holds 3 mm polystyrene beads between two nested silicone layers. With no vacuum, the beads flow to conform to the limb. Under vacuum they lock rigid. We chose this over foam inserts and air bladders because it follows any shape, and then holds it.</p>
+<p>I co-designed the liner: manufacturing methods, material selection, the vacuum valve and validation. The final process uses a brush-on 3D limb mould, an outer layer scaled 2.75% larger so the layers nest, and Sil-Poxy bonded edges.</p>
+
+<h3>Sensing and feedback (my subsystem)</h3>
+<p>There is no published target pressure for a socket, and prosthetists fit by feel. So the system compares each check-in against a baseline that the prosthetist sets when the fit is right.</p>
+<p>Skin-contact pressure sensors drift and wear out. Instead, inline load cells measure the <strong>tension in each BOA cable</strong>, which rises as the growing limb pushes its panel outward. Four channels run through HX711 ADCs into a Nano ESP32 in a detachable clip-on box. Readings stream over Bluetooth to a Python library and a 3D heatmap of the limb, which shows which regions to loosen or tighten.</p>
+
+<figure><img src="assets/img/evo-heatmap.png" alt="3D heatmap of the residual limb showing regions coloured by fit" style="max-height:420px" loading="lazy"><figcaption>The prosthetist's view: a limb model coloured by which BOA region needs adjusting relative to baseline.</figcaption></figure>
+
+<h3>Suspension and adapter</h3>
+<p>The socket attaches to the child's limb with a strap (lanyard) suspension. Below, a standard pyramid adapter connects it to the pylon. We moved away from an early shuttle-lock concept after seeing how sockets are suspended in clinic.</p>
+
+<figure><img src="assets/img/evo-liner-section.png" alt="Diagram of the socket and a cross-section showing the bead layer between two silicone liners" style="max-height:420px" loading="lazy"><figcaption>The outer shell and panels, and a cross-section of the liner: beads (green) between two silicone layers.</figcaption></figure>
+
+<h2><span class="n">04</span>How it came together</h2>
+<div class="gallery">
+  <figure><img src="assets/img/evo-panels-v1.jpg" alt="First panel iteration: BOA dials and tubing taped onto an adult limb mold"><figcaption>November: the first panel prototype, with BOAs and cable tubing on an adult mould.</figcaption></figure>
+  <figure><img src="assets/img/evo-print-v2.jpg" alt="Printed socket iteration with purple and white panels and two BOA dials"><figcaption>A printed iteration integrating the panels and BOA dials.</figcaption></figure>
+  <figure><img src="assets/img/evo-liner-bag.jpg" alt="Early jamming test: beads in a vacuum bag shaped around a limb"><figcaption>An early jamming test: beads in a vacuum bag conforming to a limb.</figcaption></figure>
+  <figure><img src="assets/img/evo-jamming.png" alt="Silicone bead liner on a limb model, before and after vacuum" class="contain"><figcaption>The silicone liner on a limb model, before and after vacuum.</figcaption></figure>
+  <figure><img src="assets/img/evo-signal-chain.jpg" alt="Load cell, HX711 board and a microcontroller on a bench"><figcaption>The first sensing signal chain: load cell, HX711 and microcontroller.</figcaption></figure>
+  <figure><img src="assets/img/evo-bench.jpg" alt="Lab bench with an oscilloscope, power supplies and the sensing electronics"><figcaption>The sensing bench: calibration and testing.</figcaption></figure>
+</div>
+
+<h2><span class="n">05</span>What it achieved</h2>
+<table>
+  <thead><tr><th>Area</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>Growth</td><td>Designed for about 2 years of growth (1.6 cm diameter, 3 cm length) in one socket</td></tr>
+    <tr><td>Strength</td><td>The PLA shell held 2,500 N in compression without cracking, matching the ISO 10328 load</td></tr>
+    <tr><td>Liner</td><td><strong>290% stiffness increase</strong> (about 4×) when jammed, while still conforming to the limb</td></tr>
+    <tr><td>Fit sensing</td><td>Calibrated tension sensing across four regions (R² = 0.965, about ±1 N), with a live 3D heatmap</td></tr>
+    <tr><td>Cost</td><td>About $15 to $20 in sensor parts, vs hundreds to thousands for skin-pressure arrays</td></tr>
+    <tr><td>Clinic time</td><td>Designed for 15-minute Bluetooth check-ins in place of several 1-hour visits</td></tr>
+    <tr><td>Reliability</td><td>A 1 to 2 minute self-test at every startup checks every sensor channel</td></tr>
+  </tbody>
+</table>
+<p>The design has not yet been tested with patients. After the capstone, the team:</p>
+<ul>
+  <li>filed <strong>provisional patents on the sensing system and the jamming liner</strong></li>
+  <li>won the <strong>BME Capstone Award for Most Original Project</strong> and the <strong>Canadian Posture &amp; Seating Centre Project Award</strong></li>
+  <li>was accepted into the University of Waterloo's <strong>Velocity</strong> summer program ($12,000), to do market research and gather industry feedback on the prototype</li>
+</ul>
+
+<h2><span class="n">06</span>Team</h2>
+<p>Lucas DeMello, Anna Klygina, Maggie Lambe, Anna Polack and Aadithya Sairam. Advised by Cynthia Lennon, OT, and Dr. James Tung, PEng, with clinical input from prosthetists at Sunnybrook, Holland Bloorview and KidsAbility.</p>
+
+<a class="back" href="index.html#work">← Back to all projects</a>
+</article>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <span>Aadithya Sairam · Biomedical Engineering, University of Waterloo</span>
+    <span><a href="https://github.com/AadithyaSairam">GitHub</a> · <a href="https://www.linkedin.com/in/aadithyasairam">LinkedIn</a></span>
+  </div>
+</footer>
+<script src="assets/lightbox.js" defer></script>
+</body>
+</html>

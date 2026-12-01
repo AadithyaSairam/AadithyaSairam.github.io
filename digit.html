@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digit recognizer demo · Aadithya Sairam</title>
+<meta name="description" content="Try my handwritten digit CNN in the browser: draw a digit or hold one up to your webcam.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f6e6a'/><path d='M4 17h6l3-8 5 15 3-7h7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  .demo { display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 28px; align-items: start; margin: 28px 0 10px; }
+  .pad { position: relative; width: 100%; aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #000; touch-action: none; }
+  .pad canvas, .pad video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pad video { transform: scaleX(-1); }
+  .pad .guide { position: absolute; inset: 18%; border: 2px dashed rgba(92,196,188,.9); border-radius: 8px; pointer-events: none; }
+  .hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: #9aa0a6; font-size: 13px; pointer-events: none; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tabs .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .out { display: flex; flex-direction: column; gap: 16px; }
+  .guess { display: flex; align-items: center; gap: 18px; }
+  .guess b { font: 700 76px/1 var(--sans); letter-spacing: -0.03em; min-width: 56px; }
+  .guess span { color: var(--ink-3); font-size: 14px; }
+  .bars { display: grid; grid-template-columns: 18px 1fr 48px; gap: 5px 10px; align-items: center; font: 13px var(--mono); }
+  .bars .bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
+  .bars .bar i { display: block; height: 100%; width: 0; background: var(--accent);  }
+  .bars .top { color: var(--accent); font-weight: 700; }
+  .seen { display: flex; gap: 12px; align-items: center; color: var(--ink-3); font-size: 13px; }
+  .seen canvas { width: 84px; height: 84px; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 6px; background: #000; }
+  .err { color: var(--warn); font-size: 14px; }
+  @media (max-width: 700px) { .demo { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap">
+    <a class="name" href="index.html"><span class="mark" aria-hidden="true"></span>Aadithya Sairam</a>
+    <ul>
+      <li><a href="index.html#work">Work</a></li>
+      <li class="hide-sm"><a href="index.html#experience">Experience</a></li>
+      <li><a class="nav-cta" href="assets/Aadithya_Sairam_Resume.pdf">Resume</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap">
+<header class="case-hero">
+  <p class="eyebrow">Live demo · Early project, 2023–24</p>
+  <h1>Handwritten digit recognizer</h1>
+  <p class="lede">A convolutional network I trained on MNIST in Keras. It's running right here in your browser: I exported the trained weights and wrote the forward pass in plain JavaScript, with no ML library. Draw a digit, or hold one written on paper up to your webcam. Nothing leaves your device.</p>
+</header>
+
+<section class="demo" aria-label="Digit recognizer demo">
+  <div>
+    <div class="tabs">
+      <button class="btn" id="modeDraw" aria-pressed="true">Draw</button>
+      <button class="btn" id="modeCam" aria-pressed="false">Webcam</button>
+      <button class="btn" id="clear">Clear</button>
+    </div>
+    <div class="pad" id="pad">
+      <video id="video" playsinline muted hidden></video>
+      <canvas id="draw" width="280" height="280"></canvas>
+      <div class="guide" id="guide" hidden></div>
+      <div class="hint" id="hint">Draw a single digit, 0–9</div>
+    </div>
+    <p class="err" id="err" hidden></p>
+  </div>
+  <div class="out">
+    <div class="guess"><b id="guess">–</b><span id="conf">Loading model…</span></div>
+    <div class="bars" id="bars"></div>
+    <div class="seen"><canvas id="seen" width="28" height="28"></canvas><span>What the network sees: your digit cropped, scaled to 20 px and centred in a 28×28 frame, like MNIST.</span></div>
+  </div>
+</section>
+
+<article class="prose">
+  <h2>How it works</h2>
+  <ul>
+    <li><strong>Model:</strong> two blocks of paired convolutions (5×5×32, then 3×3×64), each followed by 2×2 max-pooling and dropout. Then a 256-unit dense layer and a 10-way softmax. About 890k parameters, trained with RMSprop for 10 epochs.</li>
+    <li><strong>Original version:</strong> Python and OpenCV on a live webcam feed. It used gamma correction, adaptive thresholding, and contour filtering by area and solidity, and labelled every digit in the frame.</li>
+    <li><strong>This page:</strong> the weights are stored as float16 (1.7 MB), and the JavaScript forward pass was checked against a NumPy reference of the original model, digit by digit. Webcam mode thresholds the dashed box, crops to the ink, and runs the network about five times a second.</li>
+  </ul>
+  <div class="callout"><b>Known limit:</b> MNIST digits are thick, centred, white-on-black strokes. Thin pen on bright paper, shadows, or two digits in the box will throw it off. That gap between the training data and the real world is the most useful thing this project taught me.</div>
+  <a class="back" href="index.html#work">← Back to all projects</a>
+</article>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <span>Aadithya Sairam · Biomedical Engineering, University of Waterloo</span>
+    <span><a href="https://github.com/AadithyaSairam">GitHub</a> · <a href="https://www.linkedin.com/in/aadithyasairam">LinkedIn</a></span>
+  </div>
+</footer>
+
+<script type="module">
+import { loadModel, predict, toMnist } from './assets/digit/cnn.js';
+
+const $ = (id) => document.getElementById(id);
+const draw = $('draw'), dctx = draw.getContext('2d', { willReadFrequently: true });
+const seen = $('seen'), sctx = seen.getContext('2d');
+const video = $('video');
+let W = null, mode = 'draw', stream = null, camTimer = null;
+
+// probability bars
+const bars = $('bars');
+const rows = [...Array(10)].map((_, d) => {
+  const l = document.createElement('span'); l.textContent = d;
+  const b = document.createElement('div'); b.className = 'bar'; const fill = document.createElement('i'); b.appendChild(fill);
+  const p = document.createElement('span'); p.textContent = '';
+  bars.append(l, b, p); return { l, fill, p };
+});
+
+function show(probs, input) {
+  const best = probs.indexOf(Math.max(...probs));
+  $('guess').textContent = best; $('conf').textContent = `${(probs[best] * 100).toFixed(1)}% confident`;
+  rows.forEach((r, d) => { r.fill.style.width = (probs[d] * 100) + '%'; r.p.textContent = (probs[d] * 100).toFixed(1) + '%'; r.l.className = d === best ? 'top' : ''; });
+  const img = sctx.createImageData(28, 28);
+  for (let i = 0; i < 784; i++) { const v = input[i] * 255; img.data.set([v, v, v, 255], i * 4); }
+  sctx.putImageData(img, 0, 0);
+}
+function blank(msg) {
+  $('guess').textContent = '–'; $('conf').textContent = msg;
+  rows.forEach(r => { r.fill.style.width = '0'; r.p.textContent = ''; r.l.className = ''; });
+  sctx.fillStyle = '#000'; sctx.fillRect(0, 0, 28, 28);
+}
+
+// ---- draw mode ----
+function clearPad() { dctx.fillStyle = '#000'; dctx.fillRect(0, 0, 280, 280); blank(W ? 'Draw a digit' : 'Loading model…'); }
+let drawing = false, last = null;
+const pos = (e) => { const r = draw.getBoundingClientRect(); return [(e.clientX - r.left) * 280 / r.width, (e.clientY - r.top) * 280 / r.height]; };
+draw.addEventListener('pointerdown', (e) => { if (mode !== 'draw') return; drawing = true; last = pos(e); draw.setPointerCapture(e.pointerId); stroke(last); $('hint').hidden = true; });
+draw.addEventListener('pointermove', (e) => { if (drawing) stroke(pos(e)); });
+draw.addEventListener('pointerup', () => { drawing = false; runDraw(); });
+function stroke(p) {
+  dctx.strokeStyle = '#fff'; dctx.lineWidth = 22; dctx.lineCap = 'round'; dctx.lineJoin = 'round';
+  dctx.beginPath(); dctx.moveTo(...last); dctx.lineTo(...p); dctx.stroke(); last = p;
+}
+function runDraw() {
+  if (!W) return;
+  const px = dctx.getImageData(0, 0, 280, 280).data, ink = new Float32Array(280 * 280);
+  for (let i = 0; i < ink.length; i++) ink[i] = px[i * 4] / 255;
+  const input = toMnist(ink, 280, 280);
+  input ? show(predict(W, input), input) : blank('Draw a digit');
+}
+
+// ---- webcam mode ----
+const N = 160; // analysis resolution of the guide box
+const work = document.createElement('canvas'); work.width = work.height = N;
+const wctx = work.getContext('2d', { willReadFrequently: true });
+function runCam() {
+  if (!W || video.readyState < 2) return;
+  const vw = video.videoWidth, vh = video.videoHeight, side = Math.min(vw, vh) * 0.64;
+  wctx.drawImage(video, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, N, N);
+  const px = wctx.getImageData(0, 0, N, N).data, g = new Float32Array(N * N);
+  let mean = 0;
+  for (let i = 0; i < g.length; i++) { g[i] = (0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]) / 255; mean += g[i]; }
+  mean /= g.length;
+  // dark ink on light paper → ink map; soft threshold a little below the box's mean brightness
+  const t = mean * 0.72, ink = new Float32Array(N * N);
+  for (let i = 0; i < g.length; i++) ink[i] = Math.max(0, Math.min(1, (t - g[i]) / (t * 0.25)));
+  // mirror to match the mirrored preview, then thicken thin pen strokes (3×3 max filter)
+  const thick = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let m = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const yy = y + dy, xx = x + dx; if (yy >= 0 && xx >= 0 && yy < N && xx < N) m = Math.max(m, ink[yy * N + xx]);
+    }
+    thick[y * N + (N - 1 - x)] = m;
+  }
+  const input = toMnist(thick, N, N, 0.5);
+  input ? show(predict(W, input), input) : blank('Hold a digit inside the box');
+}
+async function startCam() {
+  $('err').hidden = true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: 640, height: 480 } });
+  } catch (e) {
+    $('err').textContent = 'Could not open a webcam (' + e.name + '). Drawing still works.'; $('err').hidden = false; setMode('draw'); return;
+  }
+  video.srcObject = stream; video.hidden = false; await video.play();
+  camTimer = setInterval(runCam, 200);
+}
+function stopCam() { clearInterval(camTimer); camTimer = null; stream?.getTracks().forEach(t => t.stop()); stream = null; video.hidden = true; }
+
+function setMode(m) {
+  mode = m; $('modeDraw').setAttribute('aria-pressed', m === 'draw'); $('modeCam').setAttribute('aria-pressed', m === 'cam');
+  draw.hidden = m === 'cam'; $('guide').hidden = m !== 'cam'; $('clear').hidden = m === 'cam';
+  $('hint').hidden = false; $('hint').textContent = m === 'cam' ? 'Write a digit in thick dark marker; hold it inside the box' : 'Draw a single digit, 0–9';
+  if (m === 'cam') { blank('Starting camera…'); startCam(); } else { stopCam(); clearPad(); }
+}
+$('modeDraw').onclick = () => setMode('draw');
+$('modeCam').onclick = () => setMode('cam');
+$('clear').onclick = () => { clearPad(); $('hint').hidden = false; };
+
+clearPad();
+loadModel('assets/digit/').then((w) => { W = w; blank('Draw a digit'); })
+  .catch((e) => { $('conf').textContent = 'Model failed to load: ' + e.message; });
+</script>
+</body>
+</html>
